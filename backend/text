@@ -1,0 +1,51 @@
+backend/
+│
+├── src/
+│   ├── config/
+│   │   ├── db.js                 # Database connection
+│   │   ├── env.js                # Environment variables
+│   │   └── logger.js             # Logging setup
+│   │
+│   ├── models/
+│   │   ├── User.js
+│   │   ├── Account.js
+│   │   ├── Transaction.js
+│   │   └── AuditLog.js
+│   │
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── accountController.js
+│   │   ├── transactionController.js
+│   │   └── adminController.js
+│   │
+│   ├── services/
+│   │   ├── authService.js
+│   │   ├── accountService.js
+│   │   ├── transactionService.js
+│   │   └── notificationService.js
+│   │
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── accountRoutes.js
+│   │   ├── transactionRoutes.js
+│   │   └── adminRoutes.js
+│   │
+│   ├── middlewares/
+│   │   ├── authMiddleware.js
+│   │   ├── errorHandler.js
+│   │   └── rateLimiter.js
+│   │
+│   ├── utils/
+│   │   ├── validators.js
+│   │   ├── encryption.js
+│   │   └── helpers.js
+│   │
+│   └── app.js                    # Main app entry
+│
+├── tests/
+│   ├── auth.test.js
+│   ├── transaction.test.js
+│   └── account.test.js
+│
+├── package.json
+└── README.md

@@ -1,0 +1,26 @@
+{
+  "name": "banking-system",
+  "version": "1.0.0",
+  "description": "A banking system project that includes user authentication, account management, and transaction handling.",
+  "main": "src/index.html",
+  "scripts": {
+    "start": "live-server src",
+    "build": "echo 'Build process here'",
+    "test": "echo 'Run tests here'"
+  },
+  "keywords": [
+    "banking",
+    "finance",
+    "web",
+    "application"
+  ],
+  "author": "Your Name",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.17.1",
+    "mongoose": "^5.10.9"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.1"
+  }
+}

@@ -1,0 +1,12 @@
+User's request for the contents of the file: /banking-system/banking-system/public/robots.txt
+
+User's project specification indicates that this file is used to manage how search engines index the site. Here are the contents for the robots.txt file:
+
+User-agent: *
+Disallow: /src/
+Disallow: /public/
+Disallow: /package.json
+Disallow: /.gitignore
+Disallow: /README.md
+
+Allow: /

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Create Account — Bright's Bank</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#081426;
+      --muted:#9aa8bb;
+      --accent:#0b63d6;
+      --surface:#0f1724;
+      --radius:12px;
+      --gap:14px;
+      --max:980px;
+      --text:#e6eef8;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(120deg,#071022 0%,#042433 100%);color:var(--text);-webkit-font-smoothing:antialiased}
+    .page{max-width:var(--max);margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    header h1{margin:0;font-size:1.125rem;letter-spacing:-0.01em}
+    .layout{display:grid;grid-template-columns: 1fr 420px;gap:20px}
+    @media (max-width:900px){ .layout{grid-template-columns:1fr} }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow: 0 12px 30px rgba(2,6,23,0.5);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-group{display:flex;flex-direction:column;margin-bottom:10px}
+    label{font-weight:600;font-size:0.9rem;margin-bottom:6px;color:var(--text)}
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea, select {
+      padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--text);font-size:0.95rem;
+    }
+    input[readonly]{opacity:0.85}
+    .muted{color:var(--muted);font-size:0.9rem}
+
+    .controls{display:flex;gap:8px;align-items:center}
+    button, .btn-small{
+      background:var(--accent);color:#fff;border:0;padding:10px 12px;border-radius:10px;font-weight:700;cursor:pointer;
+    }
+    .btn-small{padding:8px 10px;font-size:0.9rem}
+    button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text)}
+    .full{grid-column:1 / -1}
+
+    /* transaction list */
+    .tx-table{width:100%;border-collapse:collapse;font-size:0.95rem}
+    .tx-table th, .tx-table td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.03);text-align:left}
+    .tx-empty{padding:20px;text-align:center;color:var(--muted);}
+
+    /* draggable: use existing draggable behaviour in main page scripts; mark permitted boxes */
+    .card.draggable{ cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .card.draggable:active{ cursor:grabbing; }
+
+    /* focus */
+    input:focus, button:focus { outline: 3px solid rgba(11,99,214,0.12); outline-offset:2px; }
+
+    /* auth controls */
+    #auth-controls{display:flex;gap:8px;align-items:center}
+    #accounts-list{margin-top:12px;border-radius:10px;padding:10px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.03);max-height:260px;overflow:auto;display:none}
+    #login-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.6);z-index:1200;visibility:hidden;opacity:0;transition:opacity .15s ease,visibility .15s;}
+    #login-modal.show{visibility:visible;opacity:1}
+    #login-box{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;min-width:320px;box-shadow:0 12px 40px rgba(0,0,0,0.6);}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text);padding:8px 10px;border-radius:8px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Bright's Bank — Create Account</h1>
+      <div id="auth-controls">
+        <span id="user-name" style="display:none;margin-right:8px;"></span>
+        <button id="btn-login" class="btn-small">Login</button>
+        <button id="btn-logout" class="btn-small" style="display:none">Logout</button>
+        <button id="btn-my-accounts" class="btn-small btn-ghost" style="display:none">My Accounts</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- main form -->
+      <section class="card" aria-labelledby="create-account-title">
+        <h2 id="create-account-title" style="margin-top:0;margin-bottom:8px">Create a New Account</h2>
+        <p class="muted" style="margin-top:0;margin-bottom:18px">Fill details to create a user account and a bank account in the system.</p>
+
+        <form id="create-account-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="full-name">Full name</label>
+              <input id="full-name" name="full-name" type="text" required autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required autocomplete="email" />
+            </div>
+
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" required autocomplete="new-password" />
+            </div>
+            <div class="form-group">
+              <label for="confirm-password">Confirm password</label>
+              <input id="confirm-password" name="confirm-password" type="password" required autocomplete="new-password" />
+            </div>
+
+            <!-- account number -->
+            <div class="form-group full" style="margin-top:6px">
+              <label for="account-number">Account number (10 digits)</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input id="account-number" name="account-number" type="text" inputmode="numeric" pattern="\d{10}" placeholder="Auto-generated" readonly style="flex:1" aria-describedby="acct-hint" />
+                <button type="button" id="generate-account-number" class="btn-small" title="Generate account number">Generate</button>
+                <button type="button" id="edit-account-number" class="btn-small secondary" title="Edit account number">Edit</button>
+              </div>
+              <div id="acct-hint" class="muted" style="margin-top:6px">You may generate or edit the account number. It will be validated on submit.</div>
+            </div>
+
+            <div class="form-group">
+              <label for="initial-deposit">Initial deposit</label>
+              <input id="initial-deposit" name="initial-deposit" type="number" min="0" step="0.01" value="0" />
+            </div>
+            <div class="form-group">
+              <label for="acct-type">Account type</label>
+              <select id="acct-type" name="acct-type">
+                <option value="checking">Checking</option>
+                <option value="savings">Savings</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+            <button type="submit">Create</button>
+            <button type="reset" class="secondary">Reset</button>
+          </div>
+        </form>
+
+        <!-- accounts list panel (shows after login or when "My Accounts" clicked) -->
+        <div id="accounts-list" aria-live="polite"></div>
+      </section>
+
+      <!-- right column: transaction history (draggable) -->
+      <aside class="card draggable" id="txn-history" aria-labelledby="txn-title" style="min-width:260px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <h3 id="txn-title" style="margin:0;font-size:1rem">Transaction History</h3>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="txn-filter" type="text" placeholder="Filter (account id/note)" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04)" aria-label="Filter transactions" />
+            <button id="txn-refresh" class="btn-small" title="Refresh transactions">Refresh</button>
+          </div>
+        </div>
+
+        <div id="txn-list" style="margin-top:12px">
+          <div class="tx-empty">Loading transactions…</div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Login modal (added) -->
+    <div id="login-modal" aria-hidden="true">
+      <div id="login-box" role="dialog" aria-modal="true" aria-labelledby="login-title">
+        <h3 id="login-title" style="margin-top:0">Login</h3>
+        <div style="display:grid;gap:8px">
+          <label for="login-email" class="muted" style="font-weight:600">Email</label>
+          <input id="login-email" type="email" placeholder="you@example.com" autocomplete="username" />
+          <label for="login-password" class="muted" style="font-weight:600">Password</label>
+          <input id="login-password" type="password" placeholder="Password" autocomplete="current-password" />
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+            <button id="login-submit" class="btn-small">Sign in</button>
+            <button id="login-cancel" class="btn-ghost" type="button">Cancel</button>
+          </div>
+          <div id="login-error" class="muted" style="margin-top:6px" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+  (function(){
+    // API base
+    const API = '../../backend/api';
+    // auth UI elements
+    const btnLogin = document.getElementById('btn-login');
+    const btnLogout = document.getElementById('btn-logout');
+    const btnMyAccounts = document.getElementById('btn-my-accounts');
+    const userNameEl = document.getElementById('user-name');
+    const accountsListEl = document.getElementById('accounts-list');
+
+    // login modal
+    const loginModal = document.getElementById('login-modal');
+    const loginEmail = document.getElementById('login-email');
+    const loginPassword = document.getElementById('login-password');
+    const loginSubmit = document.getElementById('login-submit');
+    const loginCancel = document.getElementById('login-cancel');
+    const loginError = document.getElementById('login-error');
+
+    // form elements
+    const form = document.getElementById('create-account-form');
+    const acctEl = document.getElementById('account-number');
+    const genBtn = document.getElementById('generate-account-number');
+    const editBtn = document.getElementById('edit-account-number');
+    const acctTypeEl = document.getElementById('acct-type');
+    const depositEl = document.getElementById('initial-deposit');
+
+    // helpers: token storage
+    function setToken(token){
+      if(token) localStorage.setItem('api_token', token);
+      else localStorage.removeItem('api_token');
+    }
+    function getToken(){ return localStorage.getItem('api_token'); }
+
+    // small UI helpers
+    function showLoginModal(show = true){
+      if(show){ loginModal.classList.add('show'); loginModal.setAttribute('aria-hidden','false'); loginEmail.focus(); }
+      else { loginModal.classList.remove('show'); loginModal.setAttribute('aria-hidden','true'); loginError.textContent=''; loginEmail.value=''; loginPassword.value=''; }
+    }
+    function showAccountsPanel(show){
+      accountsListEl.style.display = show ? 'block' : 'none';
+    }
+    function setLoggedInUI(user){
+      userNameEl.textContent = user?.name || '';
+      userNameEl.style.display = user ? 'inline' : 'none';
+      btnLogin.style.display = user ? 'none' : 'inline-block';
+      btnLogout.style.display = user ? 'inline-block' : 'none';
+      btnMyAccounts.style.display = user ? 'inline-block' : 'none';
+    }
+
+    // fetch wrapper
+    async function apiFetch(path, opts = {}) {
+      const method = opts.method || 'GET';
+      const headers = Object.assign({'Content-Type':'application/json'}, opts.headers || {});
+      const token = getToken();
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      const res = await fetch(`${API}/${path}`, Object.assign({headers, method}, opts));
+      let data;
+      try { data = await res.json(); } catch(e) { throw { error:'Invalid server response' }; }
+      if (!res.ok || data.error) throw data;
+      return data;
+    }
+
+    // load current user if token exists
+    async function loadMe(){
+      const token = getToken();
+      if (!token){ setLoggedInUI(null); return null; }
+      try {
+        const r = await apiFetch('me.php');
+        setLoggedInUI(r.user);
+        return r.user;
+      } catch (err) {
+        setToken(null);
+        setLoggedInUI(null);
+        return null;
+      }
+    }
+
+    // render accounts for current user
+    async function renderAccounts(){
+      accountsListEl.innerHTML = '<div class="tx-empty">Loading accounts…</div>';
+      try {
+        const r = await apiFetch('accounts.php');
+        const list = r.accounts || [];
+        if (!list.length) { accountsListEl.innerHTML = '<div class="tx-empty">No accounts yet.</div>'; return; }
+        let html = '<table class="tx-table"><thead><tr><th>Account</th><th>Type</th><th style="text-align:right">Balance</th></tr></thead><tbody>';
+        for (const a of list){
+          html += `<tr><td>${escapeHtml(a.name)}</td><td>${escapeHtml(a.type)}</td><td style="text-align:right">$${Number(a.balance).toFixed(2)}</td></tr>`;
+        }
+        html += '</tbody></table>';
+        accountsListEl.innerHTML = html;
+      } catch (err) {
+        accountsListEl.innerHTML = '<div class="tx-empty">Unable to load accounts. Please login.</div>';
+      }
+    }
+
+    // login flow
+    async function doLogin(){
+      loginError.textContent = '';
+      const email = loginEmail.value.trim().toLowerCase();
+      const password = loginPassword.value || '';
+      if (!email || !password){ loginError.textContent = 'Email and password required'; return; }
+      try {
+        const res = await fetch(`${API}/login.php`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw data;
+        setToken(data.token);
+        await loadMe();
+        showLoginModal(false);
+        showAccountsPanel(true);
+        await renderAccounts();
+      } catch (err) {
+        loginError.textContent = err.error || 'Login failed';
+      }
+    }
+
+    // logout flow
+    async function doLogout(){
+      try {
+        const token = getToken();
+        await fetch(`${API}/logout.php`, { method:'POST', headers: {'Authorization': token ? 'Bearer ' + token : ''} });
+      } catch(_) {}
+      setToken(null);
+      setLoggedInUI(null);
+      showAccountsPanel(false);
+      accountsListEl.innerHTML = '';
+    }
+
+    // account number generation and edit
+    function genNumber() { return (Math.floor(1e9 + Math.random() * 9e9)).toString(); }
+    genBtn.addEventListener('click', () => { acctEl.value = genNumber(); acctEl.readOnly = true; });
+    editBtn.addEventListener('click', () => { acctEl.readOnly = false; acctEl.focus(); });
+
+    // create account + user registration flow
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('full-name').value.trim();
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const password = document.getElementById('password').value || '';
+      const confirm = document.getElementById('confirm-password').value || '';
+      if (!name || !email || !password){ alert('Name, email and password required'); return; }
+      if (password.length < 6){ alert('Password must be at least 6 characters'); return; }
+      if (password !== confirm){ alert('Passwords do not match'); return; }
+      if (!acctEl.value) acctEl.value = genNumber();
+      if (!/^\d{10}$/.test(acctEl.value.trim())){ alert('Account number must be 10 digits'); acctEl.focus(); return; }
+
+      // Register user
+      try {
+        const reg = await fetch(`${API}/register.php`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ name, email, password })
+        });
+        const jr = await reg.json();
+        if (!reg.ok || jr.error) throw jr;
+        // use returned token (register returns token)
+        if (jr.token) setToken(jr.token);
+
+        // create the bank account (server will create default on register, but we create with desired name/type/deposit)
+        const acctPayload = {
+          name: `${name}'s ${acctTypeEl.value}`,
+          type: acctTypeEl.value,
+          deposit: Number(depositEl.value) || 0,
+          account_number: acctEl.value
+        };
+        // use apiFetch to include Authorization
+        await apiFetch('accounts.php', { method: 'POST', body: JSON.stringify(acctPayload) });
+
+        // update UI
+        await loadMe();
+        showAccountsPanel(true);
+        await renderAccounts();
+
+        // reset form
+        form.reset();
+        acctEl.value = genNumber();
+        alert('Account created and you are logged in.');
+      } catch (err) {
+        alert(err.error || err.detail || 'Registration failed');
+      }
+    });
+
+    // safe escape
+    function escapeHtml(s){ if (s === null || s === undefined) return ''; return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    // wire UI
+    btnLogin.addEventListener('click', ()=> showLoginModal(true));
+    loginCancel.addEventListener('click', ()=> showLoginModal(false));
+    loginSubmit.addEventListener('click', doLogin);
+    loginPassword.addEventListener('keydown', (e)=> { if (e.key === 'Enter') doLogin(); });
+    btnLogout.addEventListener('click', doLogout);
+    btnMyAccounts.addEventListener('click', async ()=>{
+      const visible = accountsListEl.style.display !== 'block';
+      if (visible) { await renderAccounts(); showAccountsPanel(true); }
+      else showAccountsPanel(false);
+    });
+
+    // init
+    (async function init(){
+      if (!acctEl.value) acctEl.value = genNumber();
+      await loadMe();
+      // keep accounts panel hidden by default; user can open it
+      showAccountsPanel(false);
+    })();
+
+  })();
+  </script>
+</body>
+</html>

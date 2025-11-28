@@ -1,0 +1,18 @@
+version: '3.8'
+services:
+  php:
+    image: php:8.2-apache
+    volumes:
+      - ./backend/api:/var/www/html
+    ports:
+      - "8080:80"
+    environment:
+      - PHP_DISPLAY_ERRORS=1
+  nginx:
+    image: nginx:stable
+    ports:
+      - "80:80"
+    depends_on:
+      - php
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro

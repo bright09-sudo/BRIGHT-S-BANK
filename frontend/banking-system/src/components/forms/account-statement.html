@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Statement</title>
+    <link rel="stylesheet" href="../../styles/forms.css">
+    <link rel="stylesheet" href="../../styles/components.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Account Statement</h1>
+        <form id="account-statement-form">
+            <label for="account-number">Account Number:</label>
+            <input type="text" id="account-number" name="account-number" required>
+
+            <label for="start-date">Start Date:</label>
+            <input type="date" id="start-date" name="start-date" required>
+
+            <label for="end-date">End Date:</label>
+            <input type="date" id="end-date" name="end-date" required>
+
+            <button type="submit">View Statement</button>
+        </form>
+        <div id="statement-results"></div>
+    </div>
+    <script src="../../scripts/accounts.js"></script>
+    <script src="../../scripts/validations.js"></script>
+</body>
+</html>
